@@ -3249,11 +3249,30 @@ const STOP=new Set('de du la le les des d l a au aux et en ou un une par sur pou
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
 const toks=s=>norm(s).split(' ').filter(w=>w.length>2&&!STOP.has(w));
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
-function match(ans,name){
-  const variants=name.split(/[\/(),]| ou /).map(s=>s.trim()).filter(Boolean);variants.unshift(name.replace(/\(.*?\)/g,''));
-  const at=toks(ans);if(!at.length)return false;
-  const hit=w=>at.some(a=>a.slice(0,5)===w.slice(0,5)||lev(a,w)<=Math.max(1,Math.floor(w.length/5)));
-  return variants.some(v=>{const kw=toks(v);if(!kw.length)return false;const h=kw.filter(hit).length;return kw.length<=2?h===kw.length:h>=Math.ceil(kw.length*.6)});
+/* correction du mode Mécano, souple : fautes d'orthographe, accents, pluriels, lettres inversées, mot de détail oublié.
+   Garde-fou : la réponse doit ressembler davantage à la bonne pièce qu'à toute autre pièce de la planche. */
+function dist(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:99):j}return d[a.length][b.length]}
+const VAGUE=new Set('piece pieces truc trucs machin bidule chose sais pas'.split(' '));
+function sim(a,w){
+  if(a===w)return 1;if(a.length<4||w.length<4)return 0;
+  const dd=dist(a,w),mx=w.length>=9?2:w.length>=5?1:0;
+  let r=dd<=mx?1-dd/Math.max(a.length,w.length):0;
+  if(Math.min(a.length,w.length)>=5&&(a.startsWith(w)||w.startsWith(a)))r=Math.max(r,.85);
+  return r>=.7?r:0;
+}
+function score(ans,name){
+  const variants=name.split(/[\/(),]| ou /).map(s=>s.trim()).filter(Boolean);variants.unshift(name.replace(/\(.*?\)/g,''));variants.unshift(name);
+  const at=toks(ans).filter(a=>!VAGUE.has(a));if(!at.length)return 0;
+  return Math.max(0,...variants.map(v=>{const kw=toks(v);if(!kw.length)return 0;
+    const rec=kw.reduce((t,w)=>t+Math.max(...at.map(a=>sim(a,w))),0)/kw.length,pre=at.reduce((t,a)=>t+Math.max(...kw.map(w=>sim(a,w))),0)/at.length;
+    return rec+pre?2*rec*pre/(rec+pre):0}));
+}
+const match=(ans,name)=>score(ans,name)>=.85;
+/* 2 = juste, 1 = accepté (idée principale, faute ou mot de détail manquant), 0 = faux */
+function juge(ans,p,parts){
+  const sc=score(ans,p[5]);if(sc<.5)return 0;
+  if(parts.some(q=>q!==p&&norm(q[5])!==norm(p[5])&&score(ans,q[5])>=sc))return 0;
+  return sc>=.85?2:1;
 }
 const MODES={nom:'Écrire le nom',qcm:'QCM',role:'Rôle → repère',chrono:'Chrono '+CFG.chrono+' s'};
 const MODEL={nom:['Mécano','Écris le nom de la pièce désignée.'],qcm:['QCM','Choisis le bon nom parmi 4.'],role:['Diagnostic','Lis le rôle, clique sur la bonne pièce du schéma.'],chrono:['Chrono '+CFG.chrono+' s','Un maximum de bonnes réponses avant la fin du temps.']};
@@ -3313,7 +3332,7 @@ function askQ(){
       $('#quiz').innerHTML=`${head}<br><b>Quel est le nom de la pièce n° ${n} ?</b>
       <form id="qf"><input type="text" id="qa" autocomplete="off" aria-label="Votre réponse" placeholder="Votre réponse"><button class="pri">Valider</button>${tail}</form><div class="fb" id="fb"></div>`;
       $('#qa').focus({preventScroll:true});
-      $('#qf').onsubmit=e=>{e.preventDefault();result(match($('#qa').value,p[5]),n,true)};
+      $('#qf').onsubmit=e=>{e.preventDefault();const j=juge($('#qa').value,p,cur.parts);result(j>0,n,!ELEVE,j===1)};
     }
   }
   $('#qSkip').onclick=()=>{if(quiz.mode==='qcm')$$('#quiz .opt').forEach(x=>{x.disabled=true;if(x.dataset.o===p[5])x.classList.add('good')});result(false,n,false)};
@@ -3329,14 +3348,14 @@ function tick(){
   if(b)b.style.width=(left/(CFG.chrono*10))+'%';if(t)t.textContent=Math.ceil(left/1000)+' s';
   if(!left){clearInterval(quiz.timer);endQuiz()}
 }
-function result(good,n,fixable){
+function result(good,n,fixable,presque){
   quiz.wait=false;const p=cur.parts.find(p=>p[0]==n);
   quiz.done++;if(good)quiz.ok++;else quiz.miss.add(n);
   quiz.streak=good?quiz.streak+1:0;quiz.best=Math.max(quiz.best,quiz.streak);
   const tc=$('#quiz .tacho');if(tc)tc.innerHTML=gauge(Math.min(quiz.streak,10),10,{lo:'0',hi:'10'})+`<small>série : ${quiz.streak}</small>`;
   const li=$(`#lg li[data-n="${n}"]`),m=$(`#fig .mk[data-n="${n}"]`);li.classList.add('rev',good?'good':'bad');m.classList.add(good?'good':'bad');m.classList.remove('ask');
   $('#fb').className='fb '+(good?'ok':'ko');
-  $('#fb').innerHTML=(good?'Bonne réponse : ':'Réponse attendue : ')+`n° ${n}, `+esc(p[5])+(!good&&fixable?' <button type="button" id="qFix">Compter juste</button>':'')+' <button type="button" class="pri" id="qNext">Suivante</button>';
+  $('#fb').innerHTML=(presque?'Accepté ! Le nom exact : ':good?'Bonne réponse : ':'Réponse attendue : ')+`n° ${n}, `+esc(p[5])+(!good&&fixable?' <button type="button" id="qFix">Compter juste</button>':'')+' <button type="button" class="pri" id="qNext">Suivante</button>';
   $$('#quiz form input,#quiz form button').forEach(b=>b.disabled=true);
   $('#qNext').onclick=()=>{quiz.i++;askQ()};
   if(quiz.mode==='chrono'){const q=quiz;$('#qNext').hidden=true;setTimeout(()=>{if(quiz===q){quiz.i++;askQ()}},good?450:1200)}else $('#qNext').focus({preventScroll:true});
