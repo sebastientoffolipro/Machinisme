@@ -225,6 +225,7 @@ nav.side a.profl{color:var(--soft)}
 .pp-rel i{width:2.4mm;height:2.4mm;border-radius:50%;background:#17212a;flex:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 /* impression : pages */
 @page{size:A4 portrait;margin:11mm 12mm}
+@page fiche{size:A4 portrait;margin:0}
 @media print{
  :root{color-scheme:light!important}
  body.printing>*:not(#printArea){display:none!important}
@@ -233,7 +234,7 @@ nav.side a.profl{color:var(--soft)}
  #printArea svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .num,.pp-bank{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
-.pp{break-after:page;page-break-after:always;color:#17212a;height:270mm;display:flex;flex-direction:column;overflow:hidden}
+.pp{page:fiche;break-after:page;page-break-after:always;color:#17212a;height:292mm;padding:11mm 12mm;display:flex;flex-direction:column;overflow:hidden}
 .pp>*{flex:none}
 .pp:last-child{break-after:auto;page-break-after:auto}
 .pp-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2.5px solid #17212a;padding-bottom:4px;margin-bottom:6px}
@@ -2348,7 +2349,7 @@ nav.side h3 a.cath{display:inline;padding:0;color:inherit;font:inherit;backgroun
 .ccard .cm{display:flex;align-items:baseline;gap:8px;margin-top:4px}.ccard .cm small{color:var(--soft)}
 .ccard .cact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-top:1px dashed var(--line)}
 .ccard .cact .xs-l{font-weight:700;margin-right:auto}
-b.nt{font-size:17px;padding:1px 8px;border-radius:6px}b.nt.g3{background:#c8e6c9}b.nt.g2{background:#ffe9a8}b.nt.g1{background:#ffcdd2}
+b.nt{font-size:17px;padding:1px 8px;border-radius:6px}b.nt.ent{background:transparent;border:1px dashed #8a959e;color:#5d6871;font-weight:600}.tiles>div.ent{background:#f7f8f9;border-style:dashed}.tiles>div.ent b{color:#5d6871}.offn{margin:-2px 0 12px}b.nt.g3{background:#c8e6c9}b.nt.g2{background:#ffe9a8}b.nt.g1{background:#ffcdd2}
 tr.clk{cursor:pointer}tr.clk:hover td{background:#ffc20e22}
 .newc{background:var(--paper);border:2px dashed #1d2a1f;border-radius:12px;padding:10px 12px}
 @media(max-width:600px){.accf{grid-template-columns:1fr}}
@@ -3046,7 +3047,7 @@ const tagK=k=>{const t=MTAG[k]||MTAG.autre;return `<span class="mtag ${t[1]}" ti
 const modeTag=r=>tagK(modeKey(r));
 function typeTable(rows){
   const d=rows.filter(r=>!r.interrompu),L=['nom','qcm','role','chrono'].map(k=>({k,l:d.filter(r=>modeKey(r)===k)})).filter(x=>x.l.length);
-  return L.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Type de contrôle</th><th>Terminés</th><th>Moyenne</th><th>Meilleure note</th><th>Compte pour</th></tr></thead><tbody>${L.map(x=>`<tr><td>${tagK(x.k)}</td><td>${x.l.length}</td><td>${noteTag(avg(x.l.map(r=>r.note)))}</td><td>${noteTag(Math.max(...x.l.map(r=>r.note)))}</td><td class="note">${x.k==='nom'?'<b>état des machines, médailles, bonus d\'heures</b>':x.k==='chrono'?'heures moteur, médaille Pilote':'heures moteur (entraînement)'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun contrôle terminé.</p>';
+  return L.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Type de contrôle</th><th>Terminés</th><th>Moyenne</th><th>Meilleure note</th><th>Compte pour</th></tr></thead><tbody>${L.map(x=>`<tr><td>${tagK(x.k)}</td><td>${x.l.length}</td><td>${(x.k==='nom'?noteTag:noteTagE)(avg(x.l.map(r=>r.note)))}</td><td>${(x.k==='nom'?noteTag:noteTagE)(Math.max(...x.l.map(r=>r.note)))}</td><td class="note">${x.k==='nom'?'<b>état des machines, médailles, bonus d\'heures</b>':x.k==='chrono'?'heures moteur, médaille Pilote':'heures moteur (entraînement)'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun contrôle terminé.</p>';
 }
 const MEDALS=[
   {id:'premier',name:'Premier démarrage',n:1,lab:'contrôle(s) terminé(s)',t:n=>n>1?'×'+n:'1er',desc:n=>n>1?`Terminer ${n} contrôles Mécano`:'Terminer un premier contrôle Mécano',test:(X,n)=>X.F.length>=n},
@@ -3410,12 +3411,17 @@ const fmtDay=t=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-d
 const fmtDur=s=>{s=+s||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s%60).padStart(2,'0')}`:`${s} s`};
 const fr1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+/* moyenne officielle = contrôles Mécano seulement ; moyenne d'entraînement (officieuse) = QCM, Diagnostic, Chrono */
+const notMeca=r=>!isMeca(r);
+const moyOf=l=>l.length?avg(l.map(r=>r.note)):null;
+const offNote=tu=>`<p class="note offn">La <b>moyenne officielle</b> ne compte que les contrôles <b>Mécano</b>. QCM, Diagnostic et Chrono sont de l'entraînement : leur moyenne <b class="nt ent" style="font-size:13px">officieuse</b> sert seulement à suivre ${tu?'ta':'la'} progression à l'entraînement et ne compte pas.</p>`;
+const ENTC='var(--m3)';
 const weekStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 const trend=notes=>{if(notes.length<2)return null;const k=Math.min(3,Math.floor(notes.length/2))||1;return avg(notes.slice(-k))-avg(notes.slice(0,k))};
 const trendTxt=v=>v==null?'<span class="note">—</span>':`<span class="tr ${v>0.5?'up':v<-0.5?'dn':''}">${v>0.5?'▲':v<-0.5?'▼':'■'} ${v>0?'+':''}${fr1(v)}</span>`;
 function csvDownload(rows,name){
   const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const lines=[['Date','Élève','Classe','Planche','Catégorie','Exercice','Bonnes réponses','Questions','Note sur 20','Durée (min)','Interrompu','Pièces à revoir'].join(';')].concat(rows.map(r=>[fmtDate(r.date),r.eleve,r.classe,r.planche,r.cat,r.mode,r.ok,r.total,String(r.note).replace('.',','),r.duree!=null?String(Math.round(r.duree/6)/10).replace('.',','):'',r.interrompu?'oui':'non',(r.rates||[]).join(' ; ')].map(q).join(';')));
+  const lines=[['Date','Élève','Classe','Planche','Catégorie','Exercice','Type','Bonnes réponses','Questions','Note sur 20','Durée (min)','Interrompu','Pièces à revoir'].join(';')].concat(rows.map(r=>[fmtDate(r.date),r.eleve,r.classe,r.planche,r.cat,r.mode,isMeca(r)?'Mécano (officiel)':'Entraînement',r.ok,r.total,String(r.note).replace('.',','),r.duree!=null?String(Math.round(r.duree/6)/10).replace('.',','):'',r.interrompu?'oui':'non',(r.rates||[]).join(' ; ')].map(q).join(';')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
@@ -3423,7 +3429,7 @@ function csvDownload(rows,name){
 /* ---------- graphiques (SVG, sans bibliothèque) ---------- */
 const vtip=(()=>{let el;return{show(html,x,y){if(!el){el=document.createElement('div');el.className='vtip';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=html;el.style.display='block';const w=el.offsetWidth,h=el.offsetHeight;let L=x+14,T=y-h-12;if(L+w>innerWidth-8)L=x-w-14;if(T<8)T=y+16;el.style.left=L+'px';el.style.top=T+'px'},hide(){if(el)el.style.display='none'}}})();
 const SER=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'];
-const legendHTML=series=>series.length<2?'':`<div class="vleg">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+const legendHTML=series=>series.length<2&&!series.some(s=>s.leg)?'':`<div class="vleg">${series.map(s=>`<span><i style="background:${s.dash?`repeating-linear-gradient(90deg,${s.color} 0 5px,transparent 5px 8px)`:s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
 /* Courbe : series=[{name,color,points:[{x,y,tip}]}], y de 0 à 20 */
 function lineChart(el,series,{yMax=20,unit='/ 20',empty='Pas encore de données.'}={}){
   const pts=series.flatMap(s=>s.points);if(!pts.length){el.innerHTML=`<p class="note">${empty}</p>`;return}
@@ -3435,7 +3441,7 @@ function lineChart(el,series,{yMax=20,unit='/ 20',empty='Pas encore de données.
     ${ticks.map(t=>`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${fmtDay(t)}</text>`).join('')}</g>`;
   const labs=[];
   series.forEach(s=>{const P=s.points.slice().sort((a,b)=>a.x-b.x);
-    if(P.length>1)g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${P.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}"/>`;
+    if(P.length>1)g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round" stroke-linecap="round" points="${P.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}"/>`;
     g+=P.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4" fill="${s.color}" stroke="var(--paper)" stroke-width="2"/>`).join('');
     if(direct&&P.length){const l=P[P.length-1];labs.push({y:Y(l.y)+4,t:s.name.length>14?s.name.slice(0,13)+'…':s.name})}});
   labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
@@ -3472,6 +3478,8 @@ function barList(el,items,{max=20,color='var(--c1)',empty='Pas encore de donnée
   el.querySelectorAll('.vb-row').forEach(r=>{const it=items[+r.dataset.i];r.addEventListener('pointermove',e=>vtip.show(`<div class="vt-h">${esc(it.label)}</div><div class="vt-r"><b>${fr1(it.value)}</b> / 20${it.sub?`<div class="vt-s">${esc(it.sub)}</div>`:''}</div>`,e.clientX,e.clientY));r.addEventListener('pointerleave',vtip.hide)});
 }
 const spark=notes=>{if(notes.length<2)return '';const W=90,H=22,X=i=>2+i*(W-4)/(notes.length-1),Y=v=>H-2-v/20*(H-4);return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="var(--c1)" stroke-width="1.6" points="${notes.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(notes.length-1)}" cy="${Y(notes[notes.length-1])}" r="2.4" fill="var(--c1)"/></svg>`};
+/* deux courbes bien distinctes : Mécano (officiel) en couleur, entraînement en gris */
+const notesSeries=done=>[['Mécano (officiel)','var(--c1)',done.filter(isMeca)],['Entraînement',ENTC,done.filter(notMeca)]].filter(s=>s[2].length).map(([name,color,l])=>({name,color,leg:true,dash:color===ENTC,points:l.map(r=>({x:new Date(r.date).getTime(),y:r.note,head:fmtDate(r.date),tip:`${r.planche} · ${r.mode}`}))}));
 const plancheItems=rows=>{const m={};rows.filter(r=>!r.interrompu).forEach(r=>{(m[r.planche]=m[r.planche]||{id:r.id,l:[]}).l.push(r.note)});return Object.entries(m).map(([label,o])=>({label,value:avg(o.l),sub:`${o.l.length} quiz · meilleure note ${fr1(Math.max(...o.l))}`,href:o.id?'#'+o.id:''}))};
 const missTable=rows=>{const m={};rows.forEach(r=>(r.rates||[]).forEach(n=>{const k=r.planche+'\u0001'+n;m[k]=(m[k]||0)+1}));const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12);
   return top.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Pièce</th><th>Planche</th><th>Erreurs</th></tr></thead><tbody>${top.map(([k,n])=>{const [pl,nm]=k.split('\u0001');return `<tr><td>${esc(nm)}</td><td>${esc(pl)}</td><td>${n}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Aucune erreur enregistrée.</p>'};
@@ -3493,7 +3501,7 @@ function showHistory(){
   const F=store.get('histF2',{planche:'',per:''}),C=paintCareer();
   const mine=all.map((r,i)=>({...r,i})).filter(r=>(r.eleve||'')===me);
   const rows=perFilter(mine.filter(r=>(!F.planche||r.id===F.planche)&&(!F.type||modeKey(r)===F.type)),F.per),allT=perFilter(mine.filter(r=>!F.planche||r.id===F.planche),F.per);
-  const done=rows.filter(r=>!r.interrompu),notes=done.map(r=>r.note),pend=all.filter(r=>r.uid&&!r.sent).length;
+  const done=rows.filter(r=>!r.interrompu),dM=done.filter(isMeca),dE=done.filter(notMeca),pend=all.filter(r=>r.uid&&!r.sent).length;
   const planches=[...new Map(mine.map(r=>[r.id,r.planche])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'fr'));
   $('#main').innerHTML=`<div class="ttl"><h2 class="st">Mon carnet d'entretien</h2><span class="cat">${me?esc(me):'Aucun quiz pour l\'instant'}${mine[0]&&mine[0].classe?' · '+esc(mine[mine.length-1].classe):''}</span></div>
   <p class="intro">${!ELEVE&&SESSION?`Le carnet de la classe <b>${esc(SESSION)}</b> : les contrôles faits ensemble au tableau. <button type="button" class="xs" id="hSess">Changer de classe</button> `:''}Tous ${ELEVE?'tes':'les'} quiz, terminés ou interrompus, avec ${ELEVE?'ta':'la'} progression. ${ELEVE&&ENVOI_URL?'Ton carnet est sauvegardé chez ton professeur : tu le retrouves sur n\'importe quel ordinateur en te connectant. ':''}${ENVOI_URL?(pend?`<b>${pend} résultat${pend>1?'s':''} en attente d'envoi au professeur</b> <button class="xs" id="hSend">Envoyer maintenant</button>`:'Tes résultats sont bien transmis à ton professeur.'):'Cet historique reste sur cet appareil.'}</p>
@@ -3504,17 +3512,18 @@ function showHistory(){
   <select id="fP" aria-label="Planche" style="width:auto;max-width:300px">${optHTML(planches,F.planche,'Toutes les planches')}</select>
   <select id="fD" aria-label="Période" style="width:auto">${optHTML(PERIODS,F.per,'Depuis le début')}</select>
   <select id="fT" aria-label="Type de contrôle" style="width:auto">${optHTML([['nom','Mécano (le vrai contrôle)'],['qcm','QCM'],['role','Diagnostic'],['chrono','Chrono']],F.type||'','Tous les types')}</select></div>
-  <div class="tiles"><div><b>${done.length}</b><span>quiz terminés${rows.length-done.length?` (+${rows.length-done.length} interrompu${rows.length-done.length>1?'s':''})`:''}</span></div>
-  <div><b>${done.length?fr1(avg(notes)):'–'}</b><span>moyenne / 20</span></div>
-  <div><b>${trendTxt(trend(notes))}</b><span>progression (derniers quiz comparés aux premiers)</span></div>
-  <div><b>${fmtDur(rows.reduce((a,r)=>a+(r.duree||0),0))}</b><span>temps de contrôle</span></div>${ELEVE?`<div><b>${fmtDur(store.get('acts',[]).filter(a=>a.eleve===me).reduce((s,a)=>s+(a.duree||0),0))}</b><span>temps de révision</span></div>`:''}</div>
+  <div class="tiles"><div><b>${done.length}</b><span>quiz terminés : ${dM.length} Mécano · ${dE.length} entraînement${rows.length-done.length?` (+${rows.length-done.length} interrompu${rows.length-done.length>1?'s':''})`:''}</span></div>
+  <div><b>${dM.length?fr1(moyOf(dM)):'–'}</b><span>moyenne officielle / 20 (contrôles Mécano)</span></div>
+  <div class="ent"><b>${dE.length?fr1(moyOf(dE)):'–'}</b><span>moyenne d'entraînement / 20 (QCM, Diagnostic, Chrono) · officieuse</span></div>
+  <div><b>${trendTxt(trend(dM.map(r=>r.note)))}</b><span>progression aux contrôles Mécano (derniers comparés aux premiers)</span></div>
+  <div><b>${fmtDur(rows.reduce((a,r)=>a+(r.duree||0),0))}</b><span>temps de contrôle</span></div>${ELEVE?`<div><b>${fmtDur(store.get('acts',[]).filter(a=>a.eleve===me).reduce((s,a)=>s+(a.duree||0),0))}</b><span>temps de révision</span></div>`:''}</div>${offNote(ELEVE)}
   <div class="vgrid2"><div class="viz"><h3>Mes notes au fil du temps</h3><div id="ch1"></div></div>
-  <div class="viz"><h3>Ma moyenne par planche</h3><div id="ch2"></div></div></div>
+  <div class="viz"><h3>Ma moyenne Mécano par planche</h3><div id="ch2"></div></div></div>
   <h3 class="sec">Par type de contrôle</h3>${typeTable(allT)}
   <h3 class="sec">Pièces à revoir</h3>${missTable(rows)}
   <div class="bar" style="margin-top:14px"><button type="button" class="go" id="hDet" ${rows.length?'':'disabled'}>📋 Détail de mes contrôles (${rows.length})</button><button id="rExp" class="profonly" ${mine.length?'':'disabled'}>Exporter mon historique (CSV)</button><span class="note" id="rMsg"></span></div>`;
-  lineChart($('#ch1'),[{name:me||'Moi',color:'var(--c1)',points:done.map(r=>({x:new Date(r.date).getTime(),y:r.note,head:fmtDate(r.date),tip:`${r.planche} · ${r.mode}`}))}],{empty:'Termine un contrôle pour voir ta courbe.'});
-  barList($('#ch2'),plancheItems(rows).sort((a,b)=>a.value-b.value));
+  lineChart($('#ch1'),notesSeries(done),{empty:'Termine un contrôle pour voir ta courbe.'});
+  barList($('#ch2'),plancheItems(rows.filter(isMeca)).sort((a,b)=>a.value-b.value),{empty:'Pas encore de contrôle Mécano terminé.'});
   const setF=(k,v)=>{const f=store.get('histF2',{});f[k]=v;store.set('histF2',f);showHistory()};
   if($('#fMe'))$('#fMe').onchange=e=>{store.set('eleve',e.target.value);showHistory()};
   $('#fP').onchange=e=>setF('planche',e.target.value);$('#fD').onchange=e=>setF('per',e.target.value);$('#fT').onchange=e=>setF('type',e.target.value);
@@ -3735,23 +3744,24 @@ function profEleves(){
   (P.acts||[]).forEach(a=>{const e=(a.eid&&E[a.eid])||byName[nk(a.eleve,a.classe)];if(e)e.acts.push(a)});
   return Object.values(E).map(e=>{
     e.rows.sort((a,b)=>new Date(a.date)-new Date(b.date));e.acts.sort((a,b)=>new Date(a.date)-new Date(b.date));
-    const d=e.rows.filter(r=>!r.interrompu),n=d.map(r=>r.note),best={};d.filter(isMeca).forEach(r=>{if(r.id)best[r.id]=Math.max(best[r.id]||0,r.note)});
-    return Object.assign(e,{done:d,notes:n,nb:d.length,inter:e.rows.length-d.length,moy:n.length?avg(n):null,last:n.length?n[n.length-1]:null,tr:trend(n),best,
+    const d=e.rows.filter(r=>!r.interrompu),dm=d.filter(isMeca),de=d.filter(notMeca),n=dm.map(r=>r.note),best={};dm.forEach(r=>{if(r.id)best[r.id]=Math.max(best[r.id]||0,r.note)});
+    return Object.assign(e,{done:d,dm,de,nbM:dm.length,nbE:de.length,moyE:moyOf(de),notes:n,nb:d.length,inter:e.rows.length-d.length,moy:n.length?avg(n):null,last:n.length?n[n.length-1]:null,tr:trend(n),best,
       maitr:Object.values(best).filter(v=>v>=CFG.ok).length,trav:Object.keys(best).length,tq:e.rows.reduce((a,r)=>a+(r.duree||0),0),trev:e.acts.reduce((a,x)=>a+(+x.duree||0),0),
       lastT:Math.max(0,...e.rows.map(r=>+new Date(r.date)),...e.acts.map(a=>+new Date(a.date)),e.inscrit?+new Date(e.inscrit):0)})
   }).sort((a,b)=>a.classe.localeCompare(b.classe,'fr')||a.nom.localeCompare(b.nom,'fr'));
 }
 function profClasses(E,CL){
   const names=[...new Set([...(PROF.classes||[]),...E.map(e=>e.classe).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'fr'));
-  return names.map(c=>{const el=E.filter(e=>e.classe===c),acc=(CL||[]).find(e=>e.classe===c)||{key:'classe:'+c,eid:'classe:'+c,isClasse:true,nom:nomClasse(c),classe:c,rows:[],acts:[],done:[],notes:[],nb:0,inter:0,moy:null,last:null,tr:null,best:{},maitr:0,trav:0,tq:0,trev:0,lastT:0},rows=el.flatMap(e=>e.rows),d=rows.filter(r=>!r.interrompu);
-    return {c,el,rows,d,moy:d.length?avg(d.map(r=>r.note)):null,actifs:el.filter(e=>e.lastT>Date.now()-7*864e5).length,liste:(PROF.classes||[]).includes(c),acc}});
+  return names.map(c=>{const el=E.filter(e=>e.classe===c),acc=(CL||[]).find(e=>e.classe===c)||{key:'classe:'+c,eid:'classe:'+c,isClasse:true,nom:nomClasse(c),classe:c,rows:[],acts:[],done:[],dm:[],de:[],nbM:0,nbE:0,moyE:null,notes:[],nb:0,inter:0,moy:null,last:null,tr:null,best:{},maitr:0,trav:0,tq:0,trev:0,lastT:0},rows=el.flatMap(e=>e.rows),d=rows.filter(r=>!r.interrompu);
+    return {c,el,rows,d,nbM:d.filter(isMeca).length,moy:moyOf(d.filter(isMeca)),moyE:moyOf(d.filter(notMeca)),actifs:el.filter(e=>e.lastT>Date.now()-7*864e5).length,liste:(PROF.classes||[]).includes(c),acc}});
 }
 const ago=t=>{if(!t)return '—';const j=Math.floor((Date.now()-t)/864e5);return j<=0?"aujourd'hui":j===1?'hier':`il y a ${j} j`};
 const noteTag=v=>v==null?'<span class="note">—</span>':`<b class="nt g${lvl(v)}">${fr1(v)}</b>`;
+const noteTagE=v=>v==null?'<span class="note">—</span>':`<b class="nt ent" title="Moyenne d'entraînement (QCM, Diagnostic, Chrono) : officieuse, ne compte pas">${fr1(v)}</b>`;
 const catItems=rows=>{const m={};rows.filter(r=>!r.interrompu).forEach(r=>(m[r.cat]=m[r.cat]||[]).push(r.note));return Object.entries(m).map(([label,l])=>({label,value:avg(l),sub:`${l.length} quiz`}))};
 function weekSeries(rows,name,color){const w={};rows.filter(r=>!r.interrompu).forEach(r=>{const k=weekStart(r.date);(w[k]=w[k]||[]).push(r.note)});return {name,color,points:Object.entries(w).map(([k,l])=>({x:+k,y:avg(l),head:'Semaine du '+fmtDay(+k),tip:`${l.length} quiz`}))}}
 function eleveTable(list,withClass,rm){
-  return list.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Élève</th>${withClass?'<th>Classe</th>':''}<th>Contrôles</th><th>Moyenne</th><th>Dernière note</th><th>Évolution</th><th>Progression</th><th>Machines au point</th><th>Révision</th><th>Dernière activité</th><th></th></tr></thead><tbody>${list.map(e=>`<tr class="clk" data-href="#prof/eleve/${encodeURIComponent(e.key)}"><td><a href="#prof/eleve/${encodeURIComponent(e.key)}">${esc(e.nom)}</a>${e.eid?'':' <span class="tag" title="Résultat envoyé sans compte élève">sans compte</span>'}${e.statut==='attente'?' <span class="tag wait">en attente de validation</span>':''}</td>${withClass?`<td>${esc(e.classe||'—')}</td>`:''}<td>${e.nb}${e.inter?` <span class="tag">+${e.inter} interr.</span>`:''}${e.nb||e.inter?'':' <span class="tag">aucun</span>'}</td><td>${noteTag(e.moy)}</td><td>${noteTag(e.last)}</td><td>${spark(e.notes)}</td><td>${trendTxt(e.tr)}</td><td>${e.maitr} / ${D.length}</td><td>${e.trev?fmtDur(e.trev):'—'}</td><td>${ago(e.lastT)}</td><td class="nowrap">${rm&&e.eid&&!PROF.local?`<button type="button" class="xs" data-rm="${esc(e.eid)}">Retirer de la classe</button> `:''}<button type="button" class="xs" data-del="${esc(e.key)}" title="${e.eid?'Supprimer le compte et tous ses résultats':'Supprimer tous les résultats envoyés sous ce nom'}">Supprimer</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun élève pour l\'instant.</p>';
+  return list.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Élève</th>${withClass?'<th>Classe</th>':''}<th>Contrôles</th><th>Moyenne Mécano</th><th title="QCM, Diagnostic, Chrono : moyenne officieuse, ne compte pas">Moy. entraînement</th><th>Dernière note Mécano</th><th>Évolution (Mécano)</th><th>Progression</th><th>Machines au point</th><th>Révision</th><th>Dernière activité</th><th></th></tr></thead><tbody>${list.map(e=>`<tr class="clk" data-href="#prof/eleve/${encodeURIComponent(e.key)}"><td><a href="#prof/eleve/${encodeURIComponent(e.key)}">${esc(e.nom)}</a>${e.eid?'':' <span class="tag" title="Résultat envoyé sans compte élève">sans compte</span>'}${e.statut==='attente'?' <span class="tag wait">en attente de validation</span>':''}</td>${withClass?`<td>${esc(e.classe||'—')}</td>`:''}<td>${e.nbM} Mécano${e.nbE?` <span class="tag">+${e.nbE} entr.</span>`:''}${e.inter?` <span class="tag">+${e.inter} interr.</span>`:''}${e.nb||e.inter?'':' <span class="tag">aucun</span>'}</td><td>${noteTag(e.moy)}</td><td>${noteTagE(e.moyE)}</td><td>${noteTag(e.last)}</td><td>${spark(e.notes)}</td><td>${trendTxt(e.tr)}</td><td>${e.maitr} / ${D.length}</td><td>${e.trev?fmtDur(e.trev):'—'}</td><td>${ago(e.lastT)}</td><td class="nowrap">${rm&&e.eid&&!PROF.local?`<button type="button" class="xs" data-rm="${esc(e.eid)}">Retirer de la classe</button> `:''}<button type="button" class="xs" data-del="${esc(e.key)}" title="${e.eid?'Supprimer le compte et tous ses résultats':'Supprimer tous les résultats envoyés sous ce nom'}">Supprimer</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun élève pour l\'instant.</p>';
 }
 function showProf(sub){
   cur=null;quiz=null;sub=sub||'';
@@ -3811,10 +3821,10 @@ function profAccueil(E,C){
   const all=E.flatMap(e=>e.rows),d=all.filter(r=>!r.interrompu),sans=E.filter(e=>!e.classe);
   const np=E.filter(e=>e.statut==='attente').length;
   return {html:`${np?`<a class="pend" href="#prof/demandes">🔔 <b>${np} compte${np>1?'s':''} élève${np>1?'s':''} en attente de validation</b> <span>Voir les demandes →</span></a>`:''}<div class="tiles"><div><b>${C.length}</b><span>classe${C.length>1?'s':''}</span></div><div><b>${E.length}</b><span>élève${E.length>1?'s':''}</span></div>
-  <div><b>${E.filter(e=>e.lastT>Date.now()-7*864e5).length}</b><span>actifs ces 7 derniers jours</span></div><div><b>${d.length}</b><span>contrôles terminés</span></div><div><b>${d.length?fr1(avg(d.map(r=>r.note))):'–'}</b><span>moyenne générale / 20</span></div></div>
+  <div><b>${E.filter(e=>e.lastT>Date.now()-7*864e5).length}</b><span>actifs ces 7 derniers jours</span></div><div><b>${d.length}</b><span>contrôles terminés</span></div><div><b>${d.filter(isMeca).length?fr1(moyOf(d.filter(isMeca))):'–'}</b><span>moyenne générale officielle / 20 (Mécano)</span></div><div class="ent"><b>${d.filter(notMeca).length?fr1(moyOf(d.filter(notMeca))):'–'}</b><span>moyenne d'entraînement / 20 · officieuse</span></div></div>
   <form class="bar newc" id="cNew"><label for="cName"><b>Créer une classe</b></label><input id="cName" maxlength="30" placeholder="ex. CAPA 1 SAPVER, Bac pro AE 2…" required style="width:auto;min-width:240px"><button class="go">Ajouter la classe</button><span class="note" id="cMsg">${PROF.local?'':'Les élèves la choisiront en créant leur compte.'}</span></form>
   ${C.length||sans.length?`<div class="ccards">${C.map(x=>`<div class="ccard"><a class="ch" href="#prof/classe/${encodeURIComponent(x.c)}"><b>${esc(x.c)}</b><span>${x.el.length} élève${x.el.length>1?'s':''} · ${x.actifs} actif${x.actifs>1?'s':''} cette semaine</span>
-    <span class="cm">${noteTag(x.moy)}<small>moyenne · ${x.d.length} contrôle${x.d.length>1?'s':''}</small></span>${x.liste?'':'<span class="tag">pas dans la liste proposée aux élèves</span>'}</a>
+    <span class="cm">${noteTag(x.moy)}<small>moyenne Mécano · ${x.nbM} contrôle${x.nbM>1?'s':''}</small></span>${x.moyE!=null?`<span class="cm">${noteTagE(x.moyE)}<small>entraînement (officieuse) · ${x.d.length-x.nbM} quiz</small></span>`:''}${x.liste?'':'<span class="tag">pas dans la liste proposée aux élèves</span>'}</a>
     <div class="cact"><button type="button" class="xs go" data-work="${esc(x.c)}" title="Ouvrir le site avec le compte « ${esc(nomClasse(x.c))} »">▶ Travailler avec la classe</button><a class="xs-l" href="#prof/classe/${encodeURIComponent(x.c)}">Voir la classe →</a>${x.liste?`<button type="button" class="xs" data-ren="${esc(x.c)}">Renommer</button><button type="button" class="xs" data-delc="${esc(x.c)}">Retirer</button>`:`<button type="button" class="xs" data-addc="${esc(x.c)}">Ajouter à la liste</button>`}</div></div>`).join('')}
     ${sans.length?`<div class="ccard"><a class="ch" href="#prof/eleves"><b>Sans classe</b><span>${sans.length} élève${sans.length>1?'s':''}</span></a></div>`:''}</div>`:'<p class="note">Aucune classe pour l\'instant : créez-en une ci-dessus.</p>'}
   <div class="bar" style="margin-top:16px"><button type="button" id="pDet">Voir les derniers résultats reçus</button><button type="button" id="pExp">Exporter tous les résultats (CSV)</button></div>`,
@@ -3846,21 +3856,21 @@ function profDemandes(E){
 }
 
 /* onglet « Carnets et podium » : avancée des carnets d'entretien, comparaison, podium */
-const KCRIT={xp:['Heures moteur',k=>k.xp,v=>v+' h'],medals:['Médailles',k=>k.mg,v=>String(v)],aupoint:['Machines au point',k=>k.aupoint,v=>String(v)],moy:['Moyenne des contrôles',k=>k.moy==null?-1:k.moy,v=>v<0?'—':fr1(v)+' / 20'],nb:['Contrôles terminés',k=>k.nb,v=>String(v)],prog:['Progression',k=>k.tr==null?-99:k.tr,v=>v===-99?'—':(v>0?'+':'')+fr1(v)]};
+const KCRIT={xp:['Heures moteur',k=>k.xp,v=>v+' h'],medals:['Médailles',k=>k.mg,v=>String(v)],aupoint:['Machines au point',k=>k.aupoint,v=>String(v)],moy:['Moyenne Mécano',k=>k.moy==null?-1:k.moy,v=>v<0?'—':fr1(v)+' / 20'],nb:['Contrôles Mécano terminés',k=>k.nb,v=>String(v)],prog:['Progression',k=>k.tr==null?-99:k.tr,v=>v===-99?'—':(v>0?'+':'')+fr1(v)]};
 function profCarnets(E,C){
   const F=store.get('profK',{c:'',k:'xp'}),crit=KCRIT[F.k]?F.k:'xp',[cl,val,fmt]=KCRIT[crit];
-  const K=E.filter(e=>e.statut!=='attente'&&(!F.c||e.classe===F.c)).map(e=>{const c=careerOf(e.rows);return {e,...c,mg:c.medals.filter(m=>m.got).length,mt:c.medals.length,nb:e.nb,moy:e.moy,tr:e.tr}}).sort((a,b)=>val(b)-val(a)||b.xp-a.xp);
+  const K=E.filter(e=>e.statut!=='attente'&&(!F.c||e.classe===F.c)).map(e=>{const c=careerOf(e.rows);return {e,...c,mg:c.medals.filter(m=>m.got).length,mt:c.medals.length,nb:e.nbM,moy:e.moy,moyE:e.moyE,tr:e.tr}}).sort((a,b)=>val(b)-val(a)||b.xp-a.xp);
   const pod=K.filter(k=>val(k)>0).slice(0,3),pl=[1,0,2].filter(i=>pod[i]);
-  const comp=C.map(x=>{const L=E.filter(e=>e.classe===x.c&&e.statut!=='attente').map(e=>{const c=careerOf(e.rows);return {xp:c.xp,mg:c.medals.filter(m=>m.got).length,au:c.aupoint}});return {c:x.c,n:L.length,xp:L.length?avg(L.map(l=>l.xp)):0,mg:L.length?avg(L.map(l=>l.mg)):0,au:L.length?avg(L.map(l=>l.au)):0,moy:x.moy}}).filter(x=>x.n);
+  const comp=C.map(x=>{const L=E.filter(e=>e.classe===x.c&&e.statut!=='attente').map(e=>{const c=careerOf(e.rows);return {xp:c.xp,mg:c.medals.filter(m=>m.got).length,au:c.aupoint}});return {c:x.c,n:L.length,xp:L.length?avg(L.map(l=>l.xp)):0,mg:L.length?avg(L.map(l=>l.mg)):0,au:L.length?avg(L.map(l=>l.au)):0,moy:x.moy,moyE:x.moyE}}).filter(x=>x.n);
   const mxp=Math.max(1,...comp.map(x=>x.xp));
   return {html:`<div class="bar"><select id="kC" aria-label="Classe" style="width:auto"><option value="">Toutes les classes</option>${C.map(x=>`<option value="${esc(x.c)}" ${x.c===F.c?'selected':''}>${esc(x.c)}</option>`).join('')}</select>
   <label for="kK" class="note">Classer par</label><select id="kK" style="width:auto">${Object.entries(KCRIT).map(([k,[l]])=>`<option value="${k}" ${k===crit?'selected':''}>${l}</option>`).join('')}</select></div>
   <h3 class="sec">Podium · ${esc(cl)}${F.c?' · '+esc(F.c):''}</h3>
   ${pod.length?`<div class="podium">${pl.map(i=>{const k=pod[i];return `<a class="pod p${i+1}" href="#prof/eleve/${encodeURIComponent(k.e.key)}"><span class="pod-n">${gradeSVG(k.g,'pod-g')}<b>${esc(k.e.nom)}</b><small>${esc(k.e.classe)} · ${esc(GRADES[k.g][1])}</small><span class="pod-v">${fmt(val(k))}</span></span><span class="pod-s">${i+1}</span></a>`}).join('')}</div>`:'<p class="note">Pas encore assez de résultats pour un podium.</p>'}
   <h3 class="sec">Classement des carnets d'entretien</h3>
-  ${K.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Rang</th><th>Élève</th><th>Classe</th><th>Permis</th><th>Heures moteur</th><th>Médailles</th><th>Machines au point</th><th>Contrôles</th><th>Moyenne</th><th>Progression</th></tr></thead><tbody>${K.map((k,i)=>`<tr class="clk" data-href="#prof/eleve/${encodeURIComponent(k.e.key)}"><td><b>${i+1}</b></td><td><a href="#prof/eleve/${encodeURIComponent(k.e.key)}">${esc(k.e.nom)}</a></td><td>${esc(k.e.classe||'—')}</td><td class="kg">${gradeSVG(k.g,'tg')}${esc(GRADES[k.g][1])}</td><td>${k.xp} h</td><td>${k.mg} / ${k.mt}</td><td>${k.aupoint} / ${D.length}</td><td>${k.nb}</td><td>${noteTag(k.moy)}</td><td>${trendTxt(k.tr)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun élève.</p>'}
+  ${K.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Rang</th><th>Élève</th><th>Classe</th><th>Permis</th><th>Heures moteur</th><th>Médailles</th><th>Machines au point</th><th>Contrôles Mécano</th><th>Moyenne Mécano</th><th>Moy. entraînement</th><th>Progression</th></tr></thead><tbody>${K.map((k,i)=>`<tr class="clk" data-href="#prof/eleve/${encodeURIComponent(k.e.key)}"><td><b>${i+1}</b></td><td><a href="#prof/eleve/${encodeURIComponent(k.e.key)}">${esc(k.e.nom)}</a></td><td>${esc(k.e.classe||'—')}</td><td class="kg">${gradeSVG(k.g,'tg')}${esc(GRADES[k.g][1])}</td><td>${k.xp} h</td><td>${k.mg} / ${k.mt}</td><td>${k.aupoint} / ${D.length}</td><td>${k.nb}</td><td>${noteTag(k.moy)}</td><td>${noteTagE(k.moyE)}</td><td>${trendTxt(k.tr)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun élève.</p>'}
   <h3 class="sec">Comparaison des classes</h3>
-  ${comp.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Classe</th><th>Élèves</th><th>Heures moteur (moyenne)</th><th>Médailles (moyenne)</th><th>Machines au point (moyenne)</th><th>Moyenne des contrôles</th></tr></thead><tbody>${comp.sort((a,b)=>b.xp-a.xp).map(x=>`<tr><td><a href="#prof/classe/${encodeURIComponent(x.c)}">${esc(x.c)}</a></td><td>${x.n}</td><td><span class="kbar"><i style="width:${Math.round(x.xp/mxp*100)}%"></i></span>${Math.round(x.xp)} h</td><td>${fr1(x.mg)}</td><td>${fr1(x.au)}</td><td>${noteTag(x.moy)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucune classe avec des élèves.</p>'}`,
+  ${comp.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Classe</th><th>Élèves</th><th>Heures moteur (moyenne)</th><th>Médailles (moyenne)</th><th>Machines au point (moyenne)</th><th>Moyenne Mécano</th><th>Moy. entraînement</th></tr></thead><tbody>${comp.sort((a,b)=>b.xp-a.xp).map(x=>`<tr><td><a href="#prof/classe/${encodeURIComponent(x.c)}">${esc(x.c)}</a></td><td>${x.n}</td><td><span class="kbar"><i style="width:${Math.round(x.xp/mxp*100)}%"></i></span>${Math.round(x.xp)} h</td><td>${fr1(x.mg)}</td><td>${fr1(x.au)}</td><td>${noteTag(x.moy)}</td><td>${noteTagE(x.moyE)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucune classe avec des élèves.</p>'}`,
   bind(){const set=(k,v)=>{const f=store.get('profK',{});f[k]=v;store.set('profK',f);profAgain()};$('#kC').onchange=e=>set('c',e.target.value);$('#kK').onchange=e=>set('k',e.target.value)}};
 }
 
@@ -3909,20 +3919,20 @@ function profClasse(x){
   return {html:`<p class="crumb"><a href="#prof">← Mes classes</a></p><div class="ttl"><h2 class="st">${esc(x.c)}</h2><span class="cat">Récapitulatif de la classe</span></div>
   <div class="bar"><select id="fD" aria-label="Période" style="width:auto">${optHTML(PERIODS,F,'Depuis le début')}</select><span class="sp"></span><button type="button" class="xs" id="cDet">Détail des résultats</button><button type="button" class="xs" id="cExp">Exporter la classe (CSV)</button></div>
   <div class="tiles"><div><b>${x.el.length}</b><span>élève${x.el.length>1?'s':''} (${x.actifs} actif${x.actifs>1?'s':''} cette semaine)</span></div><div><b>${d.length}</b><span>contrôles terminés · ${rows.filter(r=>weekStart(r.date)===wk).length} cette semaine</span></div>
-  <div><b>${d.length?fr1(avg(d.map(r=>r.note))):'–'}</b><span>moyenne de la classe / 20</span></div><div><b>${trendTxt(trend(d.map(r=>r.note)))}</b><span>progression</span></div>
-  <div><b>${fmtDur(rows.reduce((a,r)=>a+(r.duree||0),0))}</b><span>temps de contrôle</span></div><div><b>${fmtDur(x.el.reduce((a,e)=>a+e.trev,0))}</b><span>temps de révision</span></div></div>
+  <div><b>${d.filter(isMeca).length?fr1(moyOf(d.filter(isMeca))):'–'}</b><span>moyenne officielle de la classe / 20 (Mécano)</span></div><div class="ent"><b>${d.filter(notMeca).length?fr1(moyOf(d.filter(notMeca))):'–'}</b><span>moyenne d'entraînement / 20 · officieuse</span></div><div><b>${trendTxt(trend(d.filter(isMeca).map(r=>r.note)))}</b><span>progression (Mécano)</span></div>
+  <div><b>${fmtDur(rows.reduce((a,r)=>a+(r.duree||0),0))}</b><span>temps de contrôle</span></div><div><b>${fmtDur(x.el.reduce((a,e)=>a+e.trev,0))}</b><span>temps de révision</span></div></div>${offNote(false)}
   ${jamais.length?`<p class="note">Pas encore d'activité : ${jamais.map(e=>esc(e.nom)).join(', ')}.</p>`:''}
   ${(()=>{const a=x.acc,K=careerOf(a.rows);return `<div class="cacc"><div>${permisCard({...K,me:a.nom,classe:x.c,pick:store.get(medKey(a.nom),[])})}</div><div><h3>Compte « ${esc(a.nom)} » <span class="note">créé automatiquement</span></h3>
   <p class="note" style="margin-top:0">Les contrôles faits avec toute la classe (au tableau, au vidéoprojecteur) vont dans ce carnet. Ils ne comptent pas dans les résultats des élèves.</p>
-  <p><b>${a.nb}</b> contrôle${a.nb>1?'s':''} terminé${a.nb>1?'s':''} · moyenne ${noteTag(a.moy)} · ${a.maitr} / ${D.length} machines au point · ${K.medals.filter(m=>m.got).length} médaille${K.medals.filter(m=>m.got).length>1?'s':''}</p>
+  <p><b>${a.nb}</b> contrôle${a.nb>1?'s':''} terminé${a.nb>1?'s':''} · moyenne Mécano ${noteTag(a.moy)} · entraînement ${noteTagE(a.moyE)} · ${a.maitr} / ${D.length} machines au point · ${K.medals.filter(m=>m.got).length} médaille${K.medals.filter(m=>m.got).length>1?'s':''}</p>
   <div class="row"><button type="button" class="go" data-work="${esc(x.c)}">▶ Travailler avec la classe</button>${a.rows.length?`<a class="xs-l" href="#prof/eleve/${encodeURIComponent(a.key)}">Fiche du compte classe →</a> <button type="button" class="xs" data-del="${esc(a.key)}">Effacer ses résultats</button>`:''}</div></div></div>`})()}
   <h3 class="sec">Les élèves <span class="note">(cliquez sur un élève pour ouvrir sa fiche)</span></h3>${eleveTable(x.el,false,true)}
-  <div class="vgrid2" style="margin-top:14px"><div class="viz"><h3>Moyenne de la classe par semaine</h3><div id="ch1"></div></div><div class="viz"><h3>Moyenne par atelier</h3><div id="ch2"></div></div></div>
-  <div class="vgrid2"><div class="viz"><h3>Planches les plus difficiles <span class="note">(moyennes les plus basses)</span></h3><div id="ch3"></div></div><div class="viz"><h3>Pièces les plus ratées</h3>${missTable(rows)}</div></div>`,
+  <div class="vgrid2" style="margin-top:14px"><div class="viz"><h3>Moyenne de la classe par semaine</h3><div id="ch1"></div></div><div class="viz"><h3>Moyenne Mécano par atelier</h3><div id="ch2"></div></div></div>
+  <div class="vgrid2"><div class="viz"><h3>Planches les plus difficiles <span class="note">(moyennes Mécano les plus basses)</span></h3><div id="ch3"></div></div><div class="viz"><h3>Pièces les plus ratées</h3>${missTable(rows)}</div></div>`,
   bind(){
-    lineChart($('#ch1'),[weekSeries(rows,x.c,'var(--c1)')],{empty:'Aucun contrôle terminé.'});
-    barList($('#ch2'),catItems(rows).sort((a,b)=>a.value-b.value));
-    barList($('#ch3'),plancheItems(rows).sort((a,b)=>a.value-b.value).slice(0,10));
+    lineChart($('#ch1'),[weekSeries(rows.filter(isMeca),'Mécano (officiel)','var(--c1)'),{...weekSeries(rows.filter(notMeca),'Entraînement',ENTC),dash:true}].filter(s=>s.points.length).map(s=>({...s,leg:true})),{empty:'Aucun contrôle terminé.'});
+    barList($('#ch2'),catItems(rows.filter(isMeca)).sort((a,b)=>a.value-b.value),{empty:'Pas encore de contrôle Mécano terminé.'});
+    barList($('#ch3'),plancheItems(rows.filter(isMeca)).sort((a,b)=>a.value-b.value).slice(0,10),{empty:'Pas encore de contrôle Mécano terminé.'});
     $('#fD').onchange=e=>{store.set('profPer',e.target.value);profAgain()};
     $('#cDet').onclick=()=>detailDialog({title:'Résultats de la classe '+x.c,rows:()=>{const U=new Set(x.rows.map(r=>r.uid));return PROF.rows.filter(r=>U.has(r.uid))},showWho:true,onDel:profDel});
     $$('[data-rm]').forEach(b=>b.onclick=async()=>{const e=x.el.find(y=>y.eid===b.dataset.rm);if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer';b.classList.add('warn');return}
@@ -3940,23 +3950,24 @@ function profEleve(e){
   <div class="ttl"><h2 class="st">${esc(e.nom)}</h2><span class="cat">${esc(e.classe||'Sans classe')}${e.inscrit?' · compte créé le '+new Date(e.inscrit).toLocaleDateString('fr-FR'):''} · dernière activité ${ago(e.lastT)}</span></div>
   <div class="bar"><button type="button" class="xs" id="eDet">Détail des contrôles (${e.rows.length})</button><button type="button" class="xs" id="eExp">Exporter (CSV)</button>${!e.eid||e.isClasse||PROF.local?`<button type="button" class="xs" data-del="${esc(e.key)}">Supprimer ${e.isClasse?'ses résultats':'cet élève'}</button>`:''}
   ${e.eid&&!e.isClasse&&!PROF.local?`<label class="note" for="eCl">Classe</label><select id="eCl" style="width:auto">${C.map(c=>`<option ${c===e.classe?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" class="xs" id="ePw">Nouveau mot de passe</button><button type="button" class="xs" id="eDel">Supprimer le compte</button>`:''}<span class="note" id="eMsg"></span></div>
-  <div class="tiles"><div><b>${e.nb}</b><span>contrôles terminés${e.inter?` (+${e.inter} interrompu${e.inter>1?'s':''})`:''}</span></div><div><b>${e.moy==null?'–':fr1(e.moy)}</b><span>moyenne / 20</span></div>
-  <div><b>${e.last==null?'–':fr1(e.last)}</b><span>dernière note</span></div><div><b>${trendTxt(e.tr)}</b><span>progression</span></div>
+  <div class="tiles"><div><b>${e.nb}</b><span>contrôles terminés${e.inter?` (+${e.inter} interrompu${e.inter>1?'s':''})`:''}</span></div><div><b>${e.moy==null?'–':fr1(e.moy)}</b><span>moyenne officielle / 20 (${e.nbM} contrôle${e.nbM>1?'s':''} Mécano)</span></div>
+  <div class="ent"><b>${e.moyE==null?'–':fr1(e.moyE)}</b><span>moyenne d'entraînement / 20 (${e.nbE} quiz) · officieuse</span></div>
+  <div><b>${e.last==null?'–':fr1(e.last)}</b><span>dernière note Mécano</span></div><div><b>${trendTxt(e.tr)}</b><span>progression (Mécano)</span></div>
   <div><b>${e.maitr} / ${D.length}</b><span>machines au point (${fr1(CFG.ok)} et plus) · ${e.trav} travaillée${e.trav>1?'s':''}</span></div>
-  <div><b>${fmtDur(e.tq)}</b><span>temps de contrôle</span></div><div><b>${e.trev?fmtDur(e.trev):'–'}</b><span>temps de révision (${e.acts.length} séance${e.acts.length>1?'s':''})</span></div></div>
+  <div><b>${fmtDur(e.tq)}</b><span>temps de contrôle</span></div><div><b>${e.trev?fmtDur(e.trev):'–'}</b><span>temps de révision (${e.acts.length} séance${e.acts.length>1?'s':''})</span></div></div>${offNote(false)}
   ${e.statut==='attente'?'<p class="pend">Ce compte attend votre validation (onglet <a href="#prof/demandes">Demandes</a>).</p>':''}
   ${e.isClasse?`<p class="note">Compte de la classe ${esc(e.classe)} : les contrôles faits avec toute la classe. <button type="button" class="xs go" data-work="${esc(e.classe)}">▶ Travailler avec la classe</button></p>`:''}
   ${e.eid&&!e.isClasse&&!PROF.local?`<p class="note">💾 Tout son travail est gardé ici, sur votre bureau${e.sauve?` (réglages sauvegardés le ${fmtDate(e.sauve)})`:''}. S'il oublie son mot de passe, donnez-lui un <b>nouveau mot de passe</b> : il retrouvera tout son carnet en se reconnectant, sur n'importe quel ordinateur.</p>`:''}
   <div class="carnet">${permisCard({...K,me:e.nom,classe:e.classe,pick:e.med||[]})}<div><h3 class="sec">Ses médailles <span class="note">${K.medals.filter(m=>m.got).length} / ${K.medals.length}</span></h3>${medalsHTML(K)}</div></div>
   ${faibles.length?`<p class="note"><b>À reprendre en priorité</b> (meilleure note sous ${fr1(CFG.moyen)}) : ${faibles.map(esc).join(' · ')}</p>`:''}
-  <div class="vgrid2"><div class="viz"><h3>Ses notes au fil du temps</h3><div id="ch1"></div></div><div class="viz"><h3>Sa moyenne par planche</h3><div id="ch2"></div></div></div>
+  <div class="vgrid2"><div class="viz"><h3>Ses notes au fil du temps</h3><div id="ch1"></div></div><div class="viz"><h3>Sa moyenne Mécano par planche</h3><div id="ch2"></div></div></div>
   <div class="vgrid2"><div class="viz"><h3>Par atelier</h3>${ateliers.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Atelier</th><th>Travaillées</th><th>Au point</th><th>Moyenne des meilleures notes</th></tr></thead><tbody>${ateliers.map(a=>`<tr><td>${esc(a.c)}</td><td>${a.t} / ${a.n}</td><td>${a.m}</td><td>${noteTag(a.moy)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun contrôle terminé.</p>'}</div>
   <div class="viz"><h3>Pièces à revoir</h3>${missTable(e.rows)}</div></div>
   <div class="viz"><h3>Par type de contrôle</h3>${typeTable(e.rows)}</div>
   <div class="viz"><h3>Dernières révisions</h3>${e.acts.length?`<div class="tblw"><table class="tbl"><thead><tr><th>Date</th><th>Planche</th><th>Durée</th><th>Repères révélés</th></tr></thead><tbody>${e.acts.slice(-8).reverse().map(a=>`<tr><td>${fmtDate(a.date)}</td><td>${esc(a.planche)}</td><td>${fmtDur(a.duree)}</td><td>${+a.reveles||0}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucune révision enregistrée (seule la version élève les enregistre).</p>'}</div>`,
   bind(){
-    lineChart($('#ch1'),[{name:e.nom,color:'var(--c1)',points:e.done.map(r=>({x:new Date(r.date).getTime(),y:r.note,head:fmtDate(r.date),tip:`${r.planche} · ${r.mode}`}))}],{empty:'Aucun contrôle terminé.'});
-    barList($('#ch2'),plancheItems(e.rows).sort((a,b)=>a.value-b.value));
+    lineChart($('#ch1'),notesSeries(e.done),{empty:'Aucun contrôle terminé.'});
+    barList($('#ch2'),plancheItems(e.rows.filter(isMeca)).sort((a,b)=>a.value-b.value),{empty:'Pas encore de contrôle Mécano terminé.'});
     $('#eDet').onclick=()=>detailDialog({title:'Contrôles de '+e.nom,rows:()=>{const U=new Set(e.rows.map(r=>r.uid));return PROF.rows.filter(r=>U.has(r.uid))},onDel:profDel});
     $('#eExp').onclick=()=>csvDownload(e.rows,'eleve-'+e.nom.replace(/[^\w-]+/g,'_')+'.csv');
     if($('#eCl'))$('#eCl').onchange=async ev=>{$('#eMsg').textContent='Enregistrement…';try{await profCall('eleveMaj',{eid:e.eid,classe:ev.target.value});const x=PROF.eleves.find(y=>y.eid===e.eid);if(x)x.classe=ev.target.value;profAgain()}catch(er){$('#eMsg').textContent='Échec : réessayez.'}};
@@ -3980,13 +3991,13 @@ function profPlanches(E,C){
   const wkCount={};rows.forEach(r=>{const w=weekStart(r.date);wkCount[w]=(wkCount[w]||0)+1});
   const wks=Object.keys(wkCount).map(Number).sort((a,b)=>a-b),act=[];if(wks.length)for(let w=wks[0];w<=wks[wks.length-1];w+=7*864e5){const k=weekStart(w+3*864e5);act.push({label:fmtDay(k),value:wkCount[k]||0,tipHead:'Semaine du '+fmtDay(k),tip:'contrôles'})}
   return {html:`<div class="bar"><select id="fC" aria-label="Classe" style="width:auto">${optHTML(C.map(x=>[x.c,x.c]),F.classe,'Toutes les classes')}</select><select id="fD" aria-label="Période" style="width:auto">${optHTML(PERIODS,F.per,'Depuis le début')}</select></div>
-  <div class="vgrid2"><div class="viz"><h3>Évolution de la moyenne par classe (par semaine)</h3><div id="ch1"></div></div><div class="viz"><h3>Activité : contrôles par semaine</h3><div id="ch2"></div></div></div>
-  <div class="viz"><h3>Moyenne par planche <span class="note">(les plus faibles en premier)</span></h3><div id="ch3"></div></div>
+  <div class="vgrid2"><div class="viz"><h3>Évolution de la moyenne Mécano par classe (par semaine)</h3><div id="ch1"></div></div><div class="viz"><h3>Activité : contrôles par semaine</h3><div id="ch2"></div></div></div>
+  <div class="viz"><h3>Moyenne Mécano par planche <span class="note">(les plus faibles en premier)</span></h3><div id="ch3"></div></div>
   <div class="viz"><h3>Pièces les plus ratées</h3>${missTable(rows)}</div>`,
   bind(){
-    lineChart($('#ch1'),cls.slice(0,8).map((c,i)=>weekSeries(d.filter(r=>(r.classe||'(sans classe)')===c),c,SER[i])),{empty:'Aucun contrôle terminé pour ces filtres.'});
+    lineChart($('#ch1'),cls.slice(0,8).map((c,i)=>weekSeries(d.filter(r=>isMeca(r)&&(r.classe||'(sans classe)')===c),c,SER[i])).filter(s=>s.points.length),{empty:'Aucun contrôle Mécano terminé pour ces filtres.'});
     columnChart($('#ch2'),act,{color:'var(--c1)'});
-    barList($('#ch3'),plancheItems(rows).sort((a,b)=>a.value-b.value),{color:'var(--c1)'});
+    barList($('#ch3'),plancheItems(rows.filter(isMeca)).sort((a,b)=>a.value-b.value),{color:'var(--c1)',empty:'Aucun contrôle Mécano terminé pour ces filtres.'});
     const set=(k,v)=>{const f=store.get('profF',{});f[k]=v;store.set('profF',f);profAgain()};$('#fC').onchange=e=>set('classe',e.target.value);$('#fD').onchange=e=>set('per',e.target.value);
   }};
 }
@@ -4110,17 +4121,22 @@ function pageHTML(m,vid){
     h+=`<div class="pp-bank"><b>Liste des pièces (dans le désordre)</b><ul>${names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`}
   return h+`<div class="pp-foot">${esc(CREDIT)} · ${esc(v.lab)}</div></section>`;
 }
+let titreAvant=null;
 function doPrint(models,vers,order){
   if(!models.length||!vers.length)return false;
   let pages=[];
   if(order==='version')vers.forEach(v=>models.forEach(m=>pages.push(pageHTML(m,v))));
   else models.forEach(m=>vers.forEach(v=>pages.push(pageHTML(m,v))));
+  const noms=[...new Set(models.map(m=>m.title))],labs=vers.map(v=>(VERS.find(x=>x.id===v)||{}).lab).filter(Boolean);
+  const quoi=noms.length===1?noms[0]:noms.length<=3?noms.join(', '):`${noms[0]} et ${noms.length-1} autres planches`;
+  if(!titreAvant)titreAvant=document.title;
+  document.title=(quoi+' - '+labs.join(', ')).replace(/[\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150);
   $('#printArea').innerHTML=pages.join('');document.body.classList.add('printing');
   const go=()=>requestAnimationFrame(()=>setTimeout(()=>window.print(),50));
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
   return true;
 }
-window.addEventListener('afterprint',()=>{if(document.body.classList.contains('printing')){document.body.classList.remove('printing');$('#printArea').innerHTML=''}});
+window.addEventListener('afterprint',()=>{if(document.body.classList.contains('printing')){document.body.classList.remove('printing');$('#printArea').innerHTML=''}if(titreAvant){document.title=titreAvant;titreAvant=null}});
 function printPanel(scope){
   if(ELEVE)return '';
   const box=VERS.map(v=>`<label title="${esc(v.hint)}"><input type="checkbox" name="pv" value="${v.id}" ${pVers.includes(v.id)?'checked':''}>${esc(v.lab)}</label>`).join('');
