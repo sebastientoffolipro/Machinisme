@@ -894,14 +894,14 @@ intro:"Le relevage hydraulique soulève et contrôle la position des outils port
 vb:'0 0 900 480',
 svg:`<path class="s pa" d="M-10,215 A100,100 0 0 1 200,215 L190,222 A90,90 0 0 0 0,222 Z"/>${H.tire(90,340,110)}<rect class="s Fy" x="168" y="222" width="18" height="12" rx="2"/>
 <rect class="s m1" x="200" y="170" width="110" height="220" rx="10"/>
-<rect class="s Fhp" x="215" y="195" width="60" height="26" rx="4" style="stroke-dasharray:4 3"/><line class="k da" x1="275" y1="208" x2="298" y2="194"/>
+<rect class="s Fhp" x="215" y="195" width="52" height="26" rx="4" style="stroke-dasharray:4 3"/><rect class="s m1" x="267" y="203" width="22" height="10" rx="2" style="stroke-dasharray:4 3"/>${bar(289,208,300,190,6)}
 <rect class="s m3" x="270" y="138" width="50" height="22" rx="3"/>${[282,295,308].map(x=>`<circle class="s Fy" cx="${x}" cy="149" r="5"/>`).join('')}
 <line class="k da" x1="310" y1="325" x2="610" y2="330" style="stroke-width:3"/><rect class="s m2" x="310" y="318" width="30" height="14" rx="2"/>
 <path class="s m1" d="M610,300 H760 V420 H610 Z" style="stroke-dasharray:6 4"/>
 <path class="s m2" d="M572,410 L588,282 L606,410 Z"/>
-${bar(280,420,440,400,5)}
+<rect class="s m3" x="276" y="384" width="22" height="36" rx="3"/>${bar(290,414,440,398,5)}
 ${bar(300,380,580,395,12)}${bar(310,260,580,285,8)}<rect class="s Fy" x="430" y="262" width="40" height="18" rx="3" transform="rotate(5 450 271)"/>
-${bar(300,190,430,225,10)}${bar(428,225,440,355,7)}<rect class="s m2" x="426" y="275" width="14" height="30" rx="3"/>
+${bar(300,190,430,225,10)}${bar(428,225,442,386,7)}<rect class="s m2" x="426" y="275" width="14" height="30" rx="3"/><circle class="s m3" cx="442" cy="386" r="6"/>
 <circle class="s m3" cx="300" cy="190" r="10"/><rect class="s Fy" x="282" y="172" width="14" height="12" rx="2"/><circle class="s Fy" cx="300" cy="380" r="10"/><circle class="s m3" cx="310" cy="260" r="7"/>
 <circle class="s Fy" cx="580" cy="395" r="12"/><circle class="s Fy" cx="580" cy="285" r="9"/>`,
 parts:[
@@ -1056,7 +1056,7 @@ svg:`${soil(320,900,460)}
 ${[300,540,780].map(x=>coutre(x-150)).join('')}
 <rect class="s pa" x="50" y="110" width="70" height="180" rx="8"/><circle class="s Fy" cx="62" cy="140" r="8"/><circle class="s Fy" cx="62" cy="270" r="8"/>
 <rect class="s pa" x="140" y="190" width="745" height="22" rx="4"/>
-<g transform="rotate(-50 110 195)"><rect class="s Fhp" x="70" y="188" width="70" height="14" rx="3"/><rect class="s m2" x="140" y="192" width="34" height="6"/></g>
+${bar(130,200,148,232,9,'var(--paint)')}${bar(114,184,148,232,5,'var(--m1)')}${bar(84,140,116,186,12,'#e46a5c')}<circle class="s m3" cx="84" cy="140" r="6"/><circle class="s m3" cx="148" cy="232" r="6"/>
 <circle class="s m3" cx="130" cy="200" r="16"/><circle class="s wh" cx="130" cy="200" r="5"/>
 ${[300,540,780].map(x=>corps(x)+`<rect class="s Fy" x="${x-14}" y="170" width="28" height="20" rx="3"/>`).join('')}
 <rect class="s m3" x="866" y="212" width="8" height="150"/>${H.tire(865,390,30)}`,
@@ -1113,7 +1113,7 @@ svg:`${soil(320,900,420)}
 <path class="s m2" d="M60,90 L110,90 L120,220 L50,220 Z"/><circle class="s Fy" cx="66" cy="110" r="7"/><circle class="s Fy" cx="66" cy="200" r="7"/>
 <rect class="s pa" x="110" y="140" width="520" height="24" rx="4"/>
 ${[[262,0],[422,0]].map(([x])=>disc(x+30,.4)+bar(x,164,x+18,268,8)+`<rect class="Fbk" x="${x-12}" y="158" width="26" height="26" rx="4"/>`+disc(x)+`<circle class="s m3" cx="${x+10}" cy="280" r="11"/>`).join('')}
-<rect class="s m3" x="150" y="200" width="30" height="110" rx="6" fill-opacity=".85"/>
+${bar(165,162,165,206,6)}<rect class="s m3" x="150" y="200" width="30" height="110" rx="6" fill-opacity=".85"/>
 ${bar(620,164,720,290,10)}${H.gear(720,290,48,16,'m1')}
 <g transform="rotate(50 640 185)"><rect class="s m1" x="600" y="178" width="80" height="14" rx="3"/><rect class="s Fy" x="618" y="174" width="10" height="22"/><rect class="s Fy" x="632" y="174" width="10" height="22"/></g>`,
 parts:[
@@ -1133,14 +1133,14 @@ D.push({id:'cultivateur',cat:'Outils : transmission et travail du sol',title:'Cu
 intro:"Le cultivateur (ou chisel) fissure et mélange le sol sans le retourner, plus ou moins profond selon les socs montés. Un élément de dent, vu de côté.",
 vb:'0 0 900 420',
 svg:`${soil(330,900,420)}
-<rect class="s pa" x="280" y="80" width="60" height="60" rx="4"/><rect class="s m3" x="270" y="96" width="100" height="18" rx="3"/>${H.bolt(286,105)}${H.bolt(354,105)}
+${bar(300,74,620,74,9,'var(--paint)')}<rect class="s pa" x="280" y="80" width="60" height="60" rx="4"/><rect class="s m3" x="270" y="96" width="100" height="18" rx="3"/>${H.bolt(286,105)}${H.bolt(354,105)}
 ${H.spring(408,58,150,12,9)}<rect class="s m3" x="392" y="50" width="32" height="8" rx="2"/><rect class="s m3" x="392" y="150" width="32" height="8" rx="2"/>
 <path d="M360,120 Q420,150 420,250 Q420,320 380,360" fill="none" stroke="var(--ink)" stroke-width="20" stroke-linecap="round"/><path d="M360,120 Q420,150 420,250 Q420,320 380,360" fill="none" stroke="var(--m3)" stroke-width="15" stroke-linecap="round"/>
 <polygon class="s Fy" points="410,290 424,292 400,350 388,344"/>
 <polygon class="s m2" points="318,372 396,362 406,374 312,386"/>
 <polygon class="s m3" points="394,348 360,392 344,386 372,344"/>
-<rect class="s pa" x="520" y="90" width="40" height="40" rx="4"/>${bar(540,130,560,270,7)}<circle class="s m1" cx="560" cy="300" r="36" style="stroke-dasharray:12 4"/><circle class="s m3" cx="560" cy="300" r="7"/>
-${bar(600,110,740,300,9)}${H.gear(740,300,52,16,'m1')}`,
+${bar(540,74,540,92,8)}<rect class="s pa" x="520" y="90" width="40" height="40" rx="4"/>${bar(540,130,560,270,7)}<circle class="s m1" cx="560" cy="300" r="36" style="stroke-dasharray:12 4"/><circle class="s m3" cx="560" cy="300" r="7"/>
+${bar(596,74,740,300,9)}<circle class="s m3" cx="596" cy="76" r="7"/>${H.gear(740,300,52,16,'m1')}`,
 parts:[
 [1,250,60,284,92,"Bâti (poutre)","Tube carré qui porte les dents, réparties sur plusieurs rangées."],
 [2,330,40,330,98,"Bride de fixation","Fixe l'élément sur la poutre ; on peut déplacer les dents pour régler l'écartement."],
@@ -1398,16 +1398,18 @@ D.push({id:'presse-balles-rondes',cat:'Outils : fenaison',title:'Presse à balle
 intro:"La presse ramasse l'andain, le coupe éventuellement, l'enroule dans une chambre jusqu'à former une balle dense, la lie au filet puis l'éjecte par le hayon arrière.",
 vb:'0 0 900 470',
 svg:`${soil(430,900,470)}
+<path class="s pa" d="M318,110 L470,110 L470,344 L344,344 L318,316 Z"/>
 ${bar(40,250,330,300,10)}<circle class="s Fy" cx="40" cy="250" r="10"/><path class="k da" style="stroke-width:3" d="M50,242 L330,262"/>
 <rect class="s m1" x="330" y="230" width="40" height="40" rx="4"/>
+${bar(560,412,716,412,8)}
 <circle class="s pa" cx="560" cy="250" r="160"/>
 <circle class="s wh" cx="560" cy="250" r="135"/><circle class="Fhy" cx="560" cy="250" r="122"/>
 <path class="k th" style="stroke:#8a7a2a" d="${r(0,6).map(i=>`M${560+i*16},250 A${i*16+8},${i*16+8} 0 1 1 ${560-i*16-16},250`).join(' ')}"/>
 ${r(-170,150,22).filter(a=>a<110||a>150).map(a=>`<circle class="s m3" cx="${560+142*Math.cos(a*Math.PI/180)}" cy="${250+142*Math.sin(a*Math.PI/180)}" r="11"/>`).join('')}
-<line class="k" style="stroke-width:4" x1="600" y1="92" x2="600" y2="408"/><circle class="s Fy" cx="600" cy="96" r="8"/>
-${bar(740,390,708,150,8,VER)}
+<line class="k" style="stroke-width:4" x1="600" y1="92" x2="600" y2="121"/><line class="k" style="stroke-width:4" x1="600" y1="379" x2="600" y2="408"/><circle class="s Fy" cx="600" cy="96" r="8"/>
+<path class="s m3" d="M690,170 L734,144 L742,158 L698,184 Z"/>${bar(702,412,738,152,8,VER)}<circle class="s m3" cx="738" cy="152" r="6"/><circle class="s m3" cx="702" cy="412" r="6"/>
 <rect class="s m3" x="330" y="120" width="80" height="60" rx="8"/><circle class="s wh" cx="370" cy="150" r="22"/><circle class="s m2" cx="370" cy="150" r="8"/>
-<path class="s m3" d="M232,330 Q300,316 344,350 L340,358 Q300,328 236,340 Z"/><circle class="s m2" cx="256" cy="342" r="11"/>
+${bar(300,392,346,336,6)}${bar(228,420,270,398,5)}<path class="s m3" d="M232,330 Q300,316 344,350 L340,358 Q300,328 236,340 Z"/><circle class="s m2" cx="256" cy="342" r="11"/>
 <circle class="s m2" cx="300" cy="392" r="32"/>${r(0,330,30).map(a=>`<line class="k" style="stroke-width:3" x1="${300+32*Math.cos(a*Math.PI/180)}" y1="${392+32*Math.sin(a*Math.PI/180)}" x2="${300+46*Math.cos(a*Math.PI/180)}" y2="${392+46*Math.sin(a*Math.PI/180)}"/>`).join('')}
 ${H.tire(228,420,20)}
 <circle class="s m1" cx="390" cy="372" r="28"/>${r(0,300,60).map(a=>`<line class="k" x1="390" y1="372" x2="${390+28*Math.cos(a*Math.PI/180)}" y2="${372+28*Math.sin(a*Math.PI/180)}"/>`).join('')}
@@ -1887,7 +1889,7 @@ ${r(0,9).map(i=>`<circle class="Fgr" cx="${300+i*42}" cy="${270+(i%3)*14}" r="5"
 ${bar(480,318,480,118,9)}
 ${r(0,5).map(k=>{const y=300-k*36,rx=170-k*27;return `<path d="M${480-rx},${y} A${rx},12 0 0 0 ${480+rx},${y}" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><path d="M${480-rx},${y} A${rx},12 0 0 0 ${480+rx},${y}" fill="none" stroke="var(--m3)" stroke-width="4.5" stroke-linecap="round"/><path class="s Fy" d="M${480+rx-4},${y-4} l14,-6 l-2,10 Z"/>`}).join('')}
 ${[232,258].map(y=>`<rect class="s Fy" x="238" y="${y}" width="22" height="8" rx="2"/>`).join('')}
-<rect class="s m2" x="262" y="244" width="22" height="74" rx="3"/>${bar(232,170,268,246,5,VER)}
+<path class="s m2" d="M257,240 L285,240 L304,318 L276,318 Z"/><rect class="s m3" x="222" y="110" width="18" height="12" rx="2"/>${bar(232,118,266,236,6,VER)}<circle class="s m3" cx="232" cy="118" r="5"/><circle class="s m3" cx="268" cy="240" r="5"/>
 <path class="s m2" d="M262,320 L176,344 L172,332 L258,308 Z"/>${r(0,4).map(i=>`<line class="k th" x1="${250-i*18}" y1="${314+i*5}" x2="${252-i*18}" y2="${326+i*5}"/>`).join('')}
 ${H.arr(176,360,110,'#a8892a',1.1)}
 <rect class="s m2" x="452" y="348" width="56" height="30" rx="4"/>
@@ -1993,8 +1995,8 @@ ${H.tire(130,350,80)}${H.tire(360,385,45)}
 <rect class="s m3" x="240" y="230" width="40" height="110" rx="4"/><circle class="s Fy" cx="260" cy="330" r="8"/><rect class="s Fy" x="300" y="245" width="26" height="20" rx="3"/>
 <path d="M260,210 L560,170 Q620,165 640,230 L680,360" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="M260,210 L560,170 Q620,165 640,230 L680,360" fill="none" stroke="var(--m2)" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
 ${bar(270,185,590,145,4)}<polygon class="s m3" points="585,135 620,150 600,175"/>
-${bar(265,320,420,200,9,VER)}${bar(610,160,690,300,7,VER)}
-${bar(480,198,520,236,5,'#f2b705')}
+${bar(262,336,479,181,9,VER)}<circle class="s m3" cx="262" cy="336" r="6"/><circle class="s m3" cx="479" cy="181" r="6"/>${bar(610,160,690,300,7,VER)}
+${bar(510,178,494,252,5,'#f2b705')}<circle class="s m3" cx="510" cy="178" r="5"/><rect class="s m3" x="482" y="250" width="24" height="6" rx="2"/>
 <rect class="s Fy" x="670" y="280" width="20" height="110" rx="3"/>
 <polygon class="s m2" points="690,285 706,285 706,398 845,404 840,418 690,418"/><path class="s m1" d="M706,300 Q790,300 845,404 L706,398 Z"/>`,
 parts:[
@@ -2704,7 +2706,7 @@ vb:'0 0 900 460',
 svg:`<rect class="s m2" x="300" y="70" width="200" height="60" rx="6"/><rect class="s m3" x="320" y="40" width="160" height="30" rx="8"/>
 <path class="k" style="stroke-width:5" d="M340,56 L380,52 M420,52 L460,56"/><circle class="s m1" cx="360" cy="54" r="5"/><circle class="s m1" cx="440" cy="54" r="5"/>
 ${bar(362,62,362,120,4)}${bar(438,62,438,120,4)}<path class="s m3" d="M346,124 L378,124 L370,130 L354,130 Z"/><path class="s m3" d="M422,124 L454,124 L446,130 L430,130 Z"/>
-<rect class="s m3" x="500" y="96" width="30" height="14" rx="3"/><path class="k" d="M530,103 Q560,140 520,220 Q500,270 236,292" style="stroke:#d23a2a;stroke-width:2.5"/>
+<path class="k" d="M530,103 Q560,140 520,220 Q500,270 206,306" style="stroke:#d23a2a;stroke-width:2.5"/>
 <rect class="s m2" x="330" y="130" width="22" height="170"/><rect class="s m2" x="448" y="130" width="22" height="170"/>
 <rect class="s m1" x="352" y="170" width="96" height="76" rx="4"/><line class="k th" x1="352" y1="182" x2="448" y2="182"/><line class="k th" x1="352" y1="190" x2="448" y2="190"/><circle class="s m3" cx="400" cy="214" r="9"/>
 <path d="M318,64 L322,330" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5"/>
@@ -2714,10 +2716,10 @@ ${H.gear(336,352,20,10,'m3')}
 ${bar(540,300,512,420,4)}<circle class="s Fy" cx="542" cy="296" r="7"/>
 <path class="s Fai" d="M200,92 L300,92 L300,122 L200,122 Z" opacity=".8"/><rect class="s m3" x="170" y="88" width="60" height="44" rx="4"/><rect class="s Ffu" x="182" y="132" width="40" height="38" rx="6"/>
 <rect class="s Fai" x="90" y="80" width="80" height="60" rx="8"/>
-<path class="s Fex" d="M500,74 L560,74 L560,118 L500,118 Z" opacity=".9"/><rect class="s Fex" x="560" y="66" width="160" height="60" rx="24"/>
+<path class="s Fex" d="M500,72 L560,72 L560,94 L500,94 Z" opacity=".9"/><rect class="s Fex" x="560" y="66" width="160" height="60" rx="24"/><rect class="s m3" x="500" y="96" width="30" height="14" rx="3"/><rect class="s m1" x="524" y="99" width="8" height="8" rx="2"/>
 <rect class="s Ffu" x="600" y="170" width="140" height="56" rx="10"/><path class="l fu" style="stroke-width:3" d="M600,198 L560,198 Q520,198 520,160 L226,160"/>
 <rect class="s m3" x="60" y="310" width="40" height="100" rx="8"/><circle class="s m2" cx="150" cy="360" r="50"/>${[0,90,180,270].map(a=>`<rect class="s Fy" x="${150+36*Math.cos(a*Math.PI/180)-7}" y="${360+36*Math.sin(a*Math.PI/180)-7}" width="14" height="14"/>`).join('')}<circle class="s m1" cx="150" cy="360" r="9"/>
-<rect class="s m3" x="206" y="282" width="34" height="22" rx="3"/><path class="k da th" d="M159,360 L401,380"/>`,
+<rect class="s m3" x="176" y="296" width="34" height="22" rx="3" transform="rotate(-40 193 307)"/><path class="k da th" d="M159,360 L401,380"/>`,
 parts:[
 [1,600,30,516,100,"Bougie","Produit l'étincelle à la fin de la compression ; antiparasite à débrancher avant toute intervention."],
 [2,250,40,362,112,"Soupape d'admission","S'ouvre pour laisser entrer le mélange air-essence."],
@@ -2856,10 +2858,10 @@ svg:`${soil(410)}
 <rect class="s m3" x="150" y="300" width="500" height="40" rx="6"/>
 <path class="s" ${f(YE)} d="M150,300 L150,276 Q150,262 166,262 L340,262 L340,300 Z"/><rect class="s m3" x="300" y="226" width="10" height="38" rx="3"/>
 <path class="s" ${f(YE)} d="M352,300 L352,140 Q352,118 374,118 L490,118 Q506,118 506,140 L506,300 Z"/><path class="s Fgl" d="M366,134 L492,134 L492,244 L366,244 Z" opacity=".65"/><path class="s" ${f(BK)} d="M410,206 L452,206 L456,244 L404,244 Z"/>
-${bar(362,246,112,318,14,YE)}${bar(310,334,214,296,9,VER)}
+${bar(362,246,112,318,14,YE)}${bar(160,336,244,280,9,VER)}<circle class="s m3" cx="160" cy="336" r="6"/><circle class="s m3" cx="244" cy="280" r="6"/>
 <path class="s m3" d="M44,294 L128,296 L134,370 Q100,388 44,376 Z"/>
 <rect class="s m3" x="640" y="270" width="30" height="70" rx="6"/>
-${bar(652,282,760,118,18,YE)}${bar(760,118,830,300,14,YE)}${bar(668,262,742,168,9,VER)}${bar(776,96,820,240,7,VER)}
+${bar(652,282,760,118,18,YE)}${bar(760,118,778,94,10,YE)}${bar(760,118,830,300,14,YE)}${bar(668,287,744,142,9,VER)}${bar(778,94,811,250,7,VER)}<circle class="s m3" cx="744" cy="142" r="5"/><circle class="s m3" cx="778" cy="94" r="5"/><circle class="s m3" cx="811" cy="250" r="5"/>
 <path class="s m3" d="M816,296 L866,312 L860,360 Q838,386 808,364 Z"/>
 ${bar(644,320,700,400,9)}<rect class="s m3" x="684" y="398" width="40" height="10" rx="2"/>
 ${H.tire(230,370,40)}${H.tire(540,355,55)}`,
